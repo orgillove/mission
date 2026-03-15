@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Life Plan & Daily Tracker</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f7f6f3;color:#37352f;min-height:100vh;font-size:15px;line-height:1.6}
+a{color:inherit;text-decoration:none}
+
+/* Layout */
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:#f0eeea;border-right:1px solid #e3e2de;overflow-y:auto;z-index:50;padding:12px 0}
+.main{margin-left:220px;min-height:100vh}
+.page-wrap{max-width:860px;margin:0 auto;padding:3rem 3rem 6rem}
+
+/* Sidebar */
+.sb-title{font-size:12px;font-weight:600;color:#9b9a97;padding:6px 14px;text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:5px 14px;font-size:13px;color:#37352f;cursor:pointer;border-radius:4px;margin:1px 6px}
+.sb-item:hover,.sb-item.active{background:#e3e2de}
+.sb-icon{font-size:14px;width:18px;text-align:center}
+
+/* Page header */
+.page-icon{font-size:56px;margin-bottom:12px;display:block}
+.page-title{font-size:36px;font-weight:700;color:#37352f;margin-bottom:4px;outline:none}
+.page-sub{font-size:14px;color:#9b9a97;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid #e3e2de}
+
+/* Notion blocks */
+.h1{font-size:24px;font-weight:700;margin:2rem 0 .5rem}
+.h2{font-size:20px;font-weight:600;margin:1.5rem 0 .4rem}
+.h3{font-size:16px;font-weight:600;margin:1.2rem 0 .3rem;color:#5c5c5a}
+.divider{border:none;border-top:1px solid #e3e2de;margin:1.5rem 0}
+.callout{display:flex;gap:12px;background:#f0eeea;border-radius:6px;padding:14px 16px;margin:.75rem 0}
+.callout-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.callout-text{font-size:14px;color:#37352f;line-height:1.6}
+.callout.green{background:#e9f4f2}
+.callout.amber{background:#fdf3e7}
+.callout.blue{background:#e8f0fb}
+.callout.purple{background:#f3f0fa}
+
+/* Checklist */
+.checklist{margin:.25rem 0}
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:4px 0;font-size:14px}
+.check-row.daily-item{cursor:pointer}
+.cb{width:16px;height:16px;border:1.5px solid #c7c7c5;border-radius:3px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cb.checked{background:#0f7b6c;border-color:#0f7b6c}
+.cb.checked::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
+.check-text{flex:1;line-height:1.5}
+.check-text.done{text-decoration:line-through;color:#9b9a97}
+.check-text.strikethrough{text-decoration:line-through;color:#9b9a97}
+
+/* Columns */
+.cols{display:grid;gap:16px;margin:.75rem 0}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:1fr 1fr 1fr}
+.col-card{background:#fff;border:1px solid #e3e2de;border-radius:8px;padding:14px 16px}
+.col-card-title{font-size:13px;font-weight:600;color:#9b9a97;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+
+/* Tags */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:500}
+.tag.green{background:#d4edea;color:#0a5c51}
+.tag.amber{background:#fde8ca;color:#8a4500}
+.tag.blue{background:#daeaf8;color:#1a4f82}
+.tag.purple{background:#e8e3f5;color:#4a3580}
+.tag.red{background:#fce4e4;color:#8b1f1f}
+.tag.gray{background:#e9e9e7;color:#4a4a47}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:.75rem 0}
+.stat-card{background:#fff;border:1px solid #e3e2de;border-radius:8px;padding:12px 14px}
+.stat-lbl{font-size:11px;color:#9b9a97;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:700;color:#37352f}
+.stat-val.g{color:#0f7b6c}
+.stat-val.a{color:#d9730d}
+
+/* Calendar */
+.month-block{border:1px solid #e3e2de;border-radius:8px;background:#fff;margin-bottom:12px;overflow:hidden}
+.month-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;border-bottom:1px solid #e3e2de}
+.month-hdr:hover{background:#f7f6f3}
+.month-nm{font-size:13px;font-weight:600}
+.month-right{display:flex;align-items:center;gap:8px}
+.mbar{width:80px;height:4px;background:#e3e2de;border-radius:2px;overflow:hidden}
+.mbar-f{height:100%;background:#0f7b6c;border-radius:2px;transition:width .3s}
+.mpct{font-size:12px;color:#9b9a97;min-width:28px;text-align:right}
+.chev{font-size:9px;color:#9b9a97;transition:transform .2s;display:inline-block}
+.chev.open{transform:rotate(90deg)}
+.month-body{padding:10px 12px}
+.day-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dl{font-size:10px;color:#9b9a97;text-align:center;padding-bottom:3px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dc{border:1px solid #e3e2de;border-radius:4px;padding:3px 4px;min-height:40px;cursor:pointer;transition:background .1s}
+.dc:hover{background:#f7f6f3}
+.dc.emp{border:none;background:none;pointer-events:none}
+.dc.dis{opacity:.2;pointer-events:none}
+.dc.td{border:2px solid #0f7b6c}
+.dc.dn{background:#e9f4f2;border-color:#9dc9c4}
+.dc.pt{background:#fdf3e7;border-color:#f5c77a}
+.dn-{font-size:10px;font-weight:600;color:#9b9a97}
+.dc.td .dn-{color:#0f7b6c}
+.dc.dn .dn-{color:#0f7b6c}
+.dc.pt .dn-{color:#d9730d}
+.dotrow{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.dot{width:4px;height:4px;border-radius:50%;background:#e3e2de}
+.dot.on{background:#0f7b6c}
+
+/* Chart */
+.chart-box{background:#fff;border:1px solid #e3e2de;border-radius:8px;padding:16px;margin:.75rem 0}
+.chart-inner{position:relative;height:180px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#6b6b68}
+.leg span{display:flex;align-items:center;gap:4px}
+.ld{width:10px;height:10px;border-radius:2px}
+
+/* Modal */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;align-items:center;justify-content:center}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:10px;width:320px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.m-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e3e2de}
+.m-title{font-size:14px;font-weight:600}
+.m-close{background:none;border:none;font-size:20px;color:#9b9a97;cursor:pointer}
+.m-body{padding:8px 16px 4px;max-height:60vh;overflow-y:auto}
+.m-section{font-size:11px;font-weight:600;color:#9b9a97;text-transform:uppercase;letter-spacing:.04em;padding:8px 0 4px;border-top:1px solid #e3e2de}
+.m-section:first-child{border-top:none}
+.t-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0efed}
+.t-row:last-child{border-bottom:none}
+.t-cb{width:16px;height:16px;border:1.5px solid #c7c7c5;border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.t-cb.on{background:#0f7b6c;border-color:#0f7b6c}
+.t-cb.on::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
+.t-lbl{font-size:13px}
+.t-lbl.done{text-decoration:line-through;color:#9b9a97}
+.m-footer{padding:10px 16px 14px;display:flex;justify-content:flex-end}
+.save-btn{background:#0f7b6c;color:#fff;border:none;border-radius:5px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer}
+.save-btn:hover{background:#0a6659}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid #e3e2de;margin-bottom:1.5rem}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:#9b9a97;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:#37352f}
+.tab.active{color:#37352f;border-bottom-color:#37352f}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+@media(max-width:700px){
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .page-wrap{padding:1.5rem 1rem 4rem}
+  .cols-2,.cols-3{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sb-title">Навигац</div>
+  <div class="sb-item active" onclick="showTab('plan')"><span class="sb-icon">🌟</span>Жилийн төлөвлөгөө</div>
+  <div class="sb-item" onclick="showTab('daily')"><span class="sb-icon">📋</span>Daily Mission</div>
+  <div class="sb-item" onclick="showTab('weekly')"><span class="sb-icon">📊</span>Weekly Focus</div>
+  <div class="sb-item" onclick="showTab('tracker')"><span class="sb-icon">📅</span>Calendar Tracker</div>
+  <div class="sb-item" onclick="showTab('outcome')"><span class="sb-icon">🏆</span>Year-End Outcome</div>
+</div>
+
+<div class="main">
+<div class="page-wrap">
+
+<span class="page-icon">✨</span>
+<div class="page-title">2026 Life System</div>
+<div class="page-sub">Миний 2026 оны бүрэн систем — Daily mission · Weekly focus · Tracker · Зорилго</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('plan')">🌟 Жилийн төлөвлөгөө</div>
+  <div class="tab" onclick="showTab('daily')">📋 Daily</div>
+  <div class="tab" onclick="showTab('weekly')">📊 Weekly</div>
+  <div class="tab" onclick="showTab('tracker')">📅 Tracker</div>
+  <div class="tab" onclick="showTab('outcome')">🏆 Outcome</div>
+</div>
+
+<!-- ===== TAB: PLAN ===== -->
+<div class="tab-content active" id="tab-plan">
+  <div class="h1">🌟 2026 ОНЫ ЗОРИЛГО & СИСТЕМ ROADMAP</div>
+
+  <div class="callout green">
+    <span class="callout-icon">🧩</span>
+    <div class="callout-text"><strong>Гол зорилт:</strong> 💰 $100,000 орлого олох + Сэтгэл, бие, оюуны тэнцвэрийг бий болгох</div>
+  </div>
+
+  <div class="h2">💎 Гол чиглэлүүд</div>
+  <div class="cols cols-2">
+    <div class="col-card">
+      <div class="col-card-title">💰 Орлого & Карьер</div>
+      <div class="check-row"><span>💰</span><span class="check-text">Орлого нэмэгдүүлэх систем — ажлын чанар + шинэ орлого эх үүсвэр</span></div>
+      <div class="check-row"><span>📈</span><span class="check-text">Forex — тогтмол суралцах, дадлага хийх</span></div>
+    </div>
+    <div class="col-card">
+      <div class="col-card-title">🧠 Хэл & Оюун</div>
+      <div class="check-row"><span>🗣</span><span class="check-text">English upper-intermediate түвшинд хүрэх</span></div>
+      <div class="check-row"><span>🇯🇵</span><span class="check-text">Japanese upper-intermediate түвшинд хүрэх</span></div>
+    </div>
+    <div class="col-card">
+      <div class="col-card-title">💪 Бие & Эрүүл мэнд</div>
+      <div class="check-row"><span>💪</span><span class="check-text">Healthy Lifestyle — дасгал, хоол, унтлагын хэм</span></div>
+      <div class="check-row"><span>🍽</span><span class="check-text">Mindful eating — 80% хүртэл идэх</span></div>
+    </div>
+    <div class="col-card">
+      <div class="col-card-title">🧘 Энерги & Фокус</div>
+      <div class="check-row"><span>🧘</span><span class="check-text">Energy & Focus Management — бясалгал, тайван байдал</span></div>
+      <div class="check-row"><span>🌙</span><span class="check-text">Final practice — өдөр бүр</span></div>
+    </div>
+    <div class="col-card">
+      <div class="col-card-title">📈 Өөрийгөө сорих</div>
+      <div class="check-row"><span>📈</span><span class="check-text">12 өөр туршлага цуглуулах — сар бүр нэг</span></div>
+      <div class="check-row"><span>✍️</span><span class="check-text">Өөрийгөө үнэлэх шинэ систем бий болгох</span></div>
+    </div>
+    <div class="col-card">
+      <div class="col-card-title">💞 Харилцаа & Аялал</div>
+      <div class="check-row"><span>💞</span><span class="check-text">Хүмүүсийн харилцаанд чанар нэмэх</span></div>
+      <div class="check-row"><span>🧳</span><span class="check-text">Аялал, шинэ орчны мэдрэмж авах</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="h2">🏷 2026 Tags</div>
+  <div class="tags">
+    <span class="tag green">💰 $100K орлого</span>
+    <span class="tag blue">🗣 English</span>
+    <span class="tag blue">🇯🇵 Japanese</span>
+    <span class="tag amber">📈 Forex</span>
+    <span class="tag purple">🧘 Mindfulness</span>
+    <span class="tag green">💪 Fitness</span>
+    <span class="tag red">🍽 Mindful eating</span>
+    <span class="tag gray">🧳 Travel</span>
+    <span class="tag purple">✍️ Journaling</span>
+    <span class="tag amber">📖 Reading</span>
+  </div>
+</div>
+
+<!-- ===== TAB: DAILY ===== -->
+<div class="tab-content" id="tab-daily">
+  <div class="h1">📋 DAILY MISSION</div>
+  <div class="callout amber">
+    <span class="callout-icon">⚡</span>
+    <div class="callout-text">Эдгээр даалгаврыг өдөр бүр гүйцэтгэснээр жилийн эцэст тогтвортой систем бий болно.</div>
+  </div>
+
+  <div class="h2">🌅 Өглөөний хэсэг</div>
+  <div class="checklist" id="daily-morning">
+    <div class="check-row daily-item" data-id="d1"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🧘‍♀️ Бясалгал — 10–15 мин</span></div>
+    <div class="check-row daily-item" data-id="d2"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🧘‍♀️ ENERGY SCAN — ӨГЛӨӨ (1/3)</span></div>
+    <div class="check-row daily-item" data-id="d3"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">💧 Ус уух + ор дэрээ эмхлэх</span></div>
+  </div>
+
+  <div class="h2">☀️ Өдрийн хэсэг</div>
+  <div class="checklist">
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">📖 5–10 хуудас ном унших</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🗣 English — 5 мин – 1 цаг</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">📈 5–60 минут Forex хичээл</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">💪 5–30 мин дасгал хийх</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🍽 80% хүртэл идэх (mindful eating)</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🧹 Өрөө цэвэрлэх, хувийн орон зайгаа арчлах</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🧘‍♀️ ENERGY SCAN — ӨДӨР (2/3)</span></div>
+  </div>
+
+  <div class="h2">🌙 Оройн хэсэг</div>
+  <div class="checklist">
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">💭 Бодол бичих / Тэмдэглэл</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🧘‍♀️ ENERGY SCAN — ОРОЙ (3/3)</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🌙 FINAL PRACTICE</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">💤 7~8 цаг унтах</span></div>
+  </div>
+
+  <hr class="divider">
+  <div class="callout blue">
+    <span class="callout-icon">💡</span>
+    <div class="callout-text"><strong>Дараагийн шат:</strong> Calendar Tracker таб руу орж өдөр бүрийн гүйцэтгэлээ бүртгэж байгаарай.</div>
+  </div>
+</div>
+
+<!-- ===== TAB: WEEKLY ===== -->
+<div class="tab-content" id="tab-weekly">
+  <div class="h1">📊 WEEKLY FOCUS</div>
+  <div class="callout purple">
+    <span class="callout-icon">🌟</span>
+    <div class="callout-text">7 хоног бүр эдгээрийг нэг удаа гүйцэтгэснээр сарын том зорилгод ойртоно.</div>
+  </div>
+
+  <div class="h2">7 Хоног бүрийн даалгавар</div>
+  <div class="checklist">
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">📊 1 удаа мөнгөний менежментээ шалгах</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🌌 DEEP AFFIRMATION PRACTICE</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">💬 1 удаа найз, гэр бүлийн хүнтэй чанартай харилцах</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">✍️ 1 удаа өөрийгөө үнэлэх бичлэг / reflection хийх</span></div>
+  </div>
+
+  <hr class="divider">
+  <div class="h2">📈 7 хоногийн ахиц (энэ 7 хоног)</div>
+  <div class="cols cols-2">
+    <div class="col-card">
+      <div class="col-card-title">Гүйцэтгэсэн</div>
+      <div id="week-done-list" style="font-size:13px;color:#9b9a97">Одоохондоо бүртгэл алга</div>
+    </div>
+    <div class="col-card">
+      <div class="col-card-title">Ирэх 7 хоногийн фокус</div>
+      <div style="font-size:13px;color:#37352f">
+        <div class="check-row"><span>🎯</span><span>Forex — нэг шинэ strategy судлах</span></div>
+        <div class="check-row"><span>🎯</span><span>English — нэг podcast дуусгах</span></div>
+        <div class="check-row"><span>🎯</span><span>Шинэ туршлага нэмэх</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB: TRACKER ===== -->
+<div class="tab-content" id="tab-tracker">
+  <div class="h1">📅 Calendar Tracker 2026</div>
+  <div class="stats" id="stats-row">
+    <div class="stat-card"><div class="stat-lbl">Нийт өдөр</div><div class="stat-val" id="s-total">—</div></div>
+    <div class="stat-card"><div class="stat-lbl">Бүрэн</div><div class="stat-val g" id="s-done">—</div></div>
+    <div class="stat-card"><div class="stat-lbl">Хэсэгчилсэн</div><div class="stat-val a" id="s-partial">—</div></div>
+    <div class="stat-card"><div class="stat-lbl">Гүйцэтгэл</div><div class="stat-val g" id="s-pct">—</div></div>
+  </div>
+  <div id="calendar"></div>
+  <div class="h2" style="margin-top:2rem">Сар бүрийн гүйцэтгэл</div>
+  <div class="chart-box">
+    <div class="chart-inner"><canvas id="progressChart"></canvas></div>
+    <div class="leg">
+      <span><span class="ld" style="background:#0f7b6c"></span>80%+</span>
+      <span><span class="ld" style="background:#d9730d"></span>40–79%</span>
+      <span><span class="ld" style="background:#c7c7c5"></span>40%-аас доош</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB: OUTCOME ===== -->
+<div class="tab-content" id="tab-outcome">
+  <div class="h1">🏆 YEAR-END OUTCOME</div>
+  <div class="callout green">
+    <span class="callout-icon">🌟</span>
+    <div class="callout-text">2026 оны 12-р сарын 31-нд би дараах зүйлсийг хийж гүйцэтгэсэн байна.</div>
+  </div>
+
+  <div class="h2">🎯 Том зорилтууд</div>
+  <div class="checklist">
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">💰 $100,000 орлого олсон байх</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🌿 Тогтвортой, эрүүл lifestyle бий болгосон байх</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🗣 English upper-intermediate түвшинд хүрсэн байх</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🇯🇵 Japanese upper-intermediate түвшинд хүрсэн байх</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🎭 12 өөр туршлага цуглуулсан байх (сар бүр 1)</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">📊 Өөрийгөө үнэлэх шинэ систем бий болгосон байх</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">📈 Forex — тогтмол ашигтай trading хийж байх</span></div>
+    <div class="check-row daily-item"><div class="cb" onclick="toggleStatic(this)"></div><span class="check-text">🧳 Шинэ газар аялсан байх</span></div>
+  </div>
+
+  <hr class="divider">
+  <div class="h2">📅 Сар бүрийн шинэ туршлага</div>
+  <div class="cols cols-3" id="monthly-exp">
+  </div>
+</div>
+
+</div><!-- /page-wrap -->
+</div><!-- /main -->
+
+<!-- Modal -->
+<div class="ov" id="ov">
+  <div class="modal">
+    <div class="m-hdr">
+      <div class="m-title" id="m-title">Өдрийн хяналт</div>
+      <button class="m-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="m-body" id="m-body"></div>
+    <div class="m-footer"><button class="save-btn" onclick="closeModal()">Хадгалах ✓</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ---- Config ----
+const DAILY_TASKS = [
+  {section:'🌅 Өглөө', tasks:['🧘‍♀️ Бясалгал — 10–15 мин','🧘‍♀️ ENERGY SCAN — өглөө','💧 Ус уух + ор дэрээ эмхлэх']},
+  {section:'☀️ Өдөр', tasks:['📖 5–10 хуудас ном унших','🗣 English — 5мин–1цаг','📈 5–60мин Forex хичээл','💪 5–30мин дасгал','🍽 80% хүртэл идэх','🧹 Өрөө цэвэрлэх','🧘‍♀️ ENERGY SCAN — өдөр']},
+  {section:'🌙 Орой', tasks:['💭 Бодол бичих / Тэмдэглэл','🧘‍♀️ ENERGY SCAN — орой','🌙 FINAL PRACTICE','💤 7~8 цаг унтах']}
+];
+const ALL_TASKS = DAILY_TASKS.flatMap(s=>s.tasks);
+const N = ALL_TASKS.length;
+const TODAY = new Date(2026,2,15);
+const MONTHS_MN=['1-р сар','2-р сар','3-р сар','4-р сар','5-р сар','6-р сар','7-р сар','8-р сар','9-р сар','10-р сар','11-р сар','12-р сар'];
+const DAYS_MN=['Да','Мя','Лх','Пү','Ба','Бя','Ня'];
+
+let data={};
+try{const s=localStorage.getItem('tracker2026_full');if(s)data=JSON.parse(s);}catch(e){}
+function save(){try{localStorage.setItem('tracker2026_full',JSON.stringify(data));}catch(e){}}
+function key(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function stateOf(k){const d=data[k];if(!d||d.every(v=>!v))return'empty';if(d.every(v=>v))return'done';return'partial';}
+
+// ---- Tabs ----
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(el=>{if(el.textContent.toLowerCase().includes(id)||el.getAttribute('onclick').includes(id))el.classList.add('active');});
+  document.querySelectorAll('.sb-item').forEach(el=>{el.classList.remove('active');if(el.getAttribute('onclick')&&el.getAttribute('onclick').includes(id))el.classList.add('active');});
+  if(id==='tracker'){renderCalendar();updateStats();renderChart();}
+}
+
+// ---- Static checkboxes ----
+function toggleStatic(cb){
+  cb.classList.toggle('on');
+  const lbl=cb.nextElementSibling;
+  if(lbl)lbl.classList.toggle('done');
+}
+
+// ---- Modal ----
+let modalKey=null;
+function openModal(k){
+  modalKey=k;
+  const[y,m,d]=k.split('-').map(Number);
+  document.getElementById('m-title').textContent=`${y}/${m}/${d}`;
+  if(!data[k])data[k]=Array(N).fill(false);
+  const body=document.getElementById('m-body');
+  body.innerHTML='';
+  let idx=0;
+  DAILY_TASKS.forEach(sec=>{
+    const sh=document.createElement('div');sh.className='m-section';sh.textContent=sec.section;body.appendChild(sh);
+    sec.tasks.forEach((t,_)=>{
+      const i=idx++;
+      const row=document.createElement('div');row.className='t-row';
+      const cb=document.createElement('div');cb.className='t-cb'+(data[k][i]?' on':'');
+      const ii=i;
+      cb.onclick=()=>{data[k][ii]=!data[k][ii];save();renderCalendar();updateStats();renderChart();openModal(k);};
+      const lbl=document.createElement('div');lbl.className='t-lbl'+(data[k][i]?' done':'');lbl.textContent=t;
+      row.appendChild(cb);row.appendChild(lbl);body.appendChild(row);
+    });
+  });
+  document.getElementById('ov').classList.add('open');
+}
+function closeModal(){document.getElementById('ov').classList.remove('open');modalKey=null;}
+document.getElementById('ov').addEventListener('click',e=>{if(e.target===document.getElementById('ov'))closeModal();});
+
+// ---- Calendar ----
+function renderCalendar(){
+  const cal=document.getElementById('calendar');cal.innerHTML='';
+  for(let m=2;m<=11;m++){
+    const dim=new Date(2026,m+1,0).getDate();
+    let total=0,done=0,partial=0;
+    for(let d=1;d<=dim;d++){if(m===2&&d<15)continue;total++;const s=stateOf(key(2026,m,d));if(s==='done')done++;else if(s==='partial')partial++;}
+    const pct=total?Math.round((done+partial*.5)/total*100):0;
+
+    const sec=document.createElement('div');sec.className='month-block';
+    const hdr=document.createElement('div');hdr.className='month-hdr';
+    hdr.innerHTML=`<span class="month-nm">2026 · ${MONTHS_MN[m]}</span>
+      <div class="month-right"><div class="mbar"><div class="mbar-f" style="width:${pct}%"></div></div><span class="mpct">${pct}%</span><span class="chev open">▶</span></div>`;
+    hdr.onclick=()=>{const b=sec.querySelector('.month-body');const c=hdr.querySelector('.chev');const op=b.style.display!=='none';b.style.display=op?'none':'';c.classList.toggle('open',!op);};
+    sec.appendChild(hdr);
+
+    const body=document.createElement('div');body.className='month-body';
+    const lrow=document.createElement('div');lrow.className='day-labels';
+    DAYS_MN.forEach(dl=>{const e=document.createElement('div');e.className='dl';e.textContent=dl;lrow.appendChild(e);});
+    body.appendChild(lrow);
+    const grid=document.createElement('div');grid.className='days';
+    const offset=(new Date(2026,m,1).getDay()+6)%7;
+    for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='dc emp';grid.appendChild(e);}
+    for(let d=1;d<=dim;d++){
+      const k=key(2026,m,d);
+      const dt=new Date(2026,m,d);
+      const isT=dt.getTime()===TODAY.getTime();
+      const st=stateOf(k);
+      const cell=document.createElement('div');
+      let cls='dc';
+      if(m===2&&d<15)cls+=' dis';
+      else if(isT)cls+=' td';
+      else if(st==='done')cls+=' dn';
+      else if(st==='partial')cls+=' pt';
+      cell.className=cls;
+      const num=document.createElement('div');num.className='dn-';num.textContent=d;cell.appendChild(num);
+      const dots=document.createElement('div');dots.className='dotrow';
+      const checked=data[k]||[];
+      for(let t=0;t<Math.min(N,7);t++){const dot=document.createElement('div');dot.className='dot'+(checked[t]?' on':'');dots.appendChild(dot);}
+      cell.appendChild(dots);
+      if(!(m===2&&d<15))cell.onclick=()=>openModal(k);
+      grid.appendChild(cell);
+    }
+    body.appendChild(grid);sec.appendChild(body);cal.appendChild(sec);
+  }
+}
+
+function updateStats(){
+  let total=0,done=0,partial=0;
+  for(let m=2;m<=11;m++){const dim=new Date(2026,m+1,0).getDate();for(let d=1;d<=dim;d++){if(m===2&&d<15)continue;total++;const s=stateOf(key(2026,m,d));if(s==='done')done++;else if(s==='partial')partial++;}}
+  const pct=total?Math.round((done+partial*.5)/total*100):0;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-partial').textContent=partial;
+  document.getElementById('s-pct').textContent=pct+'%';
+}
+
+let chartInst=null;
+function renderChart(){
+  const labels=[],vals=[],colors=[];
+  for(let m=2;m<=11;m++){
+    const dim=new Date(2026,m+1,0).getDate();
+    let total=0,done=0,partial=0;
+    for(let d=1;d<=dim;d++){if(m===2&&d<15)continue;total++;const s=stateOf(key(2026,m,d));if(s==='done')done++;else if(s==='partial')partial++;}
+    const pct=total?Math.round((done+partial*.5)/total*100):0;
+    labels.push(MONTHS_MN[m]);vals.push(pct);
+    colors.push(pct>=80?'#0f7b6c':pct>=40?'#d9730d':'#c7c7c5');
+  }
+  if(chartInst)chartInst.destroy();
+  chartInst=new Chart(document.getElementById('progressChart'),{
+    type:'bar',
+    data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+'%'}}},scales:{x:{grid:{display:false},ticks:{color:'#9b9a97',font:{size:11}}},y:{min:0,max:100,ticks:{color:'#9b9a97',font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+}
+
+// Monthly experiences
+const expMonths=['3-р сар','4-р сар','5-р сар','6-р сар','7-р сар','8-р сар','9-р сар','10-р сар','11-р сар','12-р сар'];
+const expGrid=document.getElementById('monthly-exp');
+expMonths.forEach((mn,i)=>{
+  const card=document.createElement('div');card.className='col-card';
+  card.innerHTML=`<div class="col-card-title">${mn}</div>
+    <div style="font-size:13px;color:#9b9a97;font-style:italic">Шинэ туршлага #${i+1}</div>`;
+  expGrid.appendChild(card);
+});
+
+// Init
+updateStats();
+</script>
+</body>
+</html>
